@@ -14,6 +14,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 import java.util.Collections;
 import java.util.Map;
@@ -40,11 +41,17 @@ class GamerappControllerTest {
 
     private Authentication authMock;
 
-    @BeforeEach
-    void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(gamerappController).build();
-        authMock = new UsernamePasswordAuthenticationToken("gamer1", null);
-    }
+        @BeforeEach
+            void setUp() {
+                InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
+                viewResolver.setPrefix("/templates/");
+                viewResolver.setSuffix(".html");
+        
+                mockMvc = MockMvcBuilders.standaloneSetup(gamerappController)
+                        .setViewResolvers(viewResolver)
+                        .build();
+                authMock = new UsernamePasswordAuthenticationToken("gamer1", null);
+            }
 
     @Test
     @DisplayName("GET / y /home deben cargar la vista index")
