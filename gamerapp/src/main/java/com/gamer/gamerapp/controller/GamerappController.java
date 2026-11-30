@@ -125,4 +125,46 @@ public class GamerappController {
     public String perfil() {
         return "perfil";
     }
+
+
+    @GetMapping("/admin/usuarios")
+    public String gestionarUsuarios(Model model, Authentication authentication) {
+        model.addAttribute("usuarios", userService.listarTodos());
+        model.addAttribute("usuarioActual", authentication.getName());
+        return "admin-usuarios";
+    }
+
+    @PostMapping("/admin/usuarios/{id}/rol")
+    public String alternarRolUsuarioWeb(@PathVariable Long id,
+                                        Authentication authentication,
+                                        RedirectAttributes redirectAttributes) {
+        try {
+            User actualizado = userService.alternarRolAdmin(id, authentication.getName());
+            redirectAttributes.addFlashAttribute("mensajeExito",
+                    "Roles actualizados para '" + actualizado.getUsername() + "': " + actualizado.getRoles());
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", e.getMessage());
+        }
+        return "redirect:/admin/usuarios";
+    }
+
+    @PostMapping("/admin/usuarios/{id}/eliminar")
+    public String eliminarUsuarioWeb(@PathVariable Long id,
+                                     Authentication authentication,
+                                     RedirectAttributes redirectAttributes) {
+        try {
+            userService.eliminarUsuario(id, authentication.getName());
+            redirectAttributes.addFlashAttribute("mensajeExito", "Usuario eliminado correctamente.");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", e.getMessage());
+        }
+        return "redirect:/admin/usuarios";
+    }
+
+
+
+
+
+
 }
+
