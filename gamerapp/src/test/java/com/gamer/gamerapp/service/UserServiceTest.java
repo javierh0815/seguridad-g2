@@ -11,6 +11,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import java.util.Optional;
 
 import java.util.Set;
 
@@ -136,5 +137,43 @@ class UserServiceTest {
 
         assertTrue(ex.getMessage().contains("correo electrónico ya se encuentra registrado"));
         verify(userRepository, never()).save(any());
+    }
+
+
+    @Test
+    @DisplayName("Debe otorgar y revocar rol ADMIN, e impedir auto-modificación")
+    void alternarRolAdmin_FlujoCompleto() {
+        User target = new User();
+        target.setId(2L);
+        target.setUsername("gamer2");
+        target.setRoles(Set.of("USER"));
+
+        when(userRepository.findById(2L)).thenReturn(Optional.of(target));
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+
+        User ascendido = userService.alternarRolAdmin(2L, "admin");
+        assertTrue(ascendido.getRoles().contains("ADMIN"));
+
+        User degradado = userService.alternarRolAdmin(2L, "admin");
+        assertFalse(degradado.getRoles().contains("ADMIN"));
+        assertTrue(degradado.getRoles().contains("USER"));
+
+        assertThrows(IllegalArgumentException.class, () -> userService.alternarRolAdmin(2L, "gamer2"));
+    }
+
+    @Test
+    @DisplayName("Debe eliminar usuario ajeno e impedir auto-eliminación")
+    void eliminarUsuario_FlujoCompleto() {
+        User target = new User();
+        target.setId(2L);
+        target.setUsername("gamer2");
+
+        when(userRepository.findById(2L)).thenReturn(Optional.of(target));
+
+        userService.eliminarUsuario(2L, "admin");
+        verify(userRepository).delete(target);
+
+        assertThrows(IllegalArgumentException.class, () -> userService.eliminarUsuario(2L, "gamer2"));
     }
 }

@@ -111,4 +111,7 @@ public class EventoRestController {
                     .body(Map.of("error", "Validación fallida", "message", e.getMessage()));
         }
     }
+
+
+    
 }

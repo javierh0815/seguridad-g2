@@ -164,4 +164,30 @@ class GamerappControllerTest {
                 .andExpect(redirectedUrl("/eventos"))
                 .andExpect(flash().attributeExists("mensajeExito"));
     }
+
+    @Test
+    @DisplayName("GET y POST /admin/usuarios deben cargar vista y procesar cambios de rol y eliminación")
+    void adminUsuariosWeb_FlujoCompleto() throws Exception {
+        when(userService.listarTodos()).thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get("/admin/usuarios").principal(authMock))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin-usuarios"))
+                .andExpect(model().attributeExists("usuarios", "usuarioActual"));
+
+        User u = new User();
+        u.setUsername("gamer2");
+        u.setRoles(java.util.Set.of("USER", "ADMIN"));
+        when(userService.alternarRolAdmin(2L, "gamer1")).thenReturn(u);
+
+        mockMvc.perform(post("/admin/usuarios/2/rol").principal(authMock))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/usuarios"))
+                .andExpect(flash().attributeExists("mensajeExito"));
+
+        mockMvc.perform(post("/admin/usuarios/2/eliminar").principal(authMock))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/usuarios"))
+                .andExpect(flash().attributeExists("mensajeExito"));
+    }
 }
