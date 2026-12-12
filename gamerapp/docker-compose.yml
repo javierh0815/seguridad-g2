@@ -30,6 +30,9 @@ services:
       - SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}
       - JWT_SECRET=${JWT_SECRET}
       - KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}
+      - APP_SEED_ADMIN_PWD=${APP_SEED_ADMIN_PWD}
+      - APP_SEED_USER_PWD=${APP_SEED_USER_PWD}
+      - APP_SEED_GAMER_PWD=${APP_SEED_GAMER_PWD}
     depends_on:
       mysql-cdy2203:
         condition: service_healthy
