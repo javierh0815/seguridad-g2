@@ -43,4 +43,8 @@ jobs:
       - name: Build and analyze
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=javierh0815_seguridad-g2
+        run: |
+          export APP_SEED_ADMIN_PWD=$(openssl rand -base64 16)
+          export APP_SEED_USER_PWD=$(openssl rand -base64 16)
+          export APP_SEED_GAMER_PWD=$(openssl rand -base64 16)
+          mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=javierh0815_seguridad-g2
