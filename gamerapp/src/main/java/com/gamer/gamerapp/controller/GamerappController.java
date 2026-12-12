@@ -1,5 +1,6 @@
 package com.gamer.gamerapp.controller;
 
+import com.gamer.gamerapp.dto.RegistroUsuarioDto;
 import com.gamer.gamerapp.model.User;
 import com.gamer.gamerapp.service.EventoService;
 import com.gamer.gamerapp.service.UserService;
@@ -44,14 +45,19 @@ public class GamerappController {
 
     @GetMapping("/registro")
     public String mostrarFormularioRegistro(Model model) {
-        model.addAttribute("user", new User());
+        model.addAttribute("user", new RegistroUsuarioDto());
         return "registro";
     }
 
     @PostMapping("/registro")
-    public String procesarRegistro(@ModelAttribute("user") User user, Model model) {
+    public String procesarRegistro(@ModelAttribute("user") RegistroUsuarioDto registroDto, Model model) {
         try {
-            userService.registrarUsuario(user);
+            User nuevoUsuario = new User();
+            nuevoUsuario.setUsername(registroDto.getUsername());
+            nuevoUsuario.setEmail(registroDto.getEmail());
+            nuevoUsuario.setPassword(registroDto.getPassword());
+
+            userService.registrarUsuario(nuevoUsuario);
             return "redirect:/login?registrado";
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
